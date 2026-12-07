@@ -1,40 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { components } from "@/lib/api-client";
 
-type Entity = components["schemas"]["Entity"];
 type EntityCreate = components["schemas"]["EntityCreate"];
 
 interface CreateEntityModalProps {
-  isOpen: boolean;
   onClose: () => void;
   onCreate: (entity: EntityCreate) => Promise<void>;
-  defaultType?: string;
+  defaultType?: EntityCreate["type"];
 }
 
 export default function CreateEntityModal({
-  isOpen,
   onClose,
   onCreate,
   defaultType,
 }: CreateEntityModalProps) {
-  const [type, setType] = useState<string>(defaultType || "decision");
+  const [type, setType] = useState<EntityCreate["type"]>(defaultType ?? "decision");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("active");
   const [metadata, setMetadata] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Update type when defaultType changes
-  useEffect(() => {
-    if (defaultType) {
-      setType(defaultType);
-    }
-  }, [defaultType]);
-
-  if (!isOpen) return null;
 
   const handleAddMetadata = () => {
     const key = `key${Object.keys(metadata).length + 1}`;
@@ -71,7 +59,7 @@ export default function CreateEntityModal({
     try {
       const newEntity: EntityCreate = {
         id: generateId(),
-        type: type as any,
+        type,
         name,
         description: description || undefined,
         status,
@@ -80,30 +68,12 @@ export default function CreateEntityModal({
 
       await onCreate(newEntity);
 
-      // Reset form
-      setType("decision");
-      setName("");
-      setDescription("");
-      setStatus("active");
-      setMetadata({});
-
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create entity");
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const handleCancel = () => {
-    // Reset form
-    setType("decision");
-    setName("");
-    setDescription("");
-    setStatus("active");
-    setMetadata({});
-    setError(null);
-    onClose();
   };
 
   return (
@@ -129,7 +99,7 @@ export default function CreateEntityModal({
             </label>
             <select
               value={type}
-              onChange={(e) => setType(e.target.value)}
+              onChange={(e) => setType(e.target.value as EntityCreate["type"])}
               className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 px-3 py-2 border"
             >
               <option value="decision">Decision</option>
@@ -230,7 +200,7 @@ export default function CreateEntityModal({
         <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 bg-white">
           <button
             type="button"
-            onClick={handleCancel}
+            onClick={onClose}
             disabled={isSaving}
             className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >

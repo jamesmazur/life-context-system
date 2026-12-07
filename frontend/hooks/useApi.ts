@@ -10,7 +10,7 @@ type Metric = components["schemas"]["Metric"];
 type Entity = components["schemas"]["Entity"];
 
 export function useObservations(params?: { type?: string; status?: string }) {
-  const key = params ? `/observations?${new URLSearchParams(params as any).toString()}` : '/observations';
+  const key = params ? `/observations?${new URLSearchParams(params).toString()}` : '/observations';
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/observations", {
       params: { query: params || {} }
@@ -21,7 +21,7 @@ export function useObservations(params?: { type?: string; status?: string }) {
 }
 
 export function useProjects(params?: { status?: string }) {
-  const key = params ? `/projects?${new URLSearchParams(params as any).toString()}` : '/projects';
+  const key = params ? `/projects?${new URLSearchParams(params).toString()}` : '/projects';
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/projects", {
       params: { query: params || {} }
@@ -32,7 +32,7 @@ export function useProjects(params?: { status?: string }) {
 }
 
 export function useExperiments(params?: { status?: string }) {
-  const key = params ? `/experiments?${new URLSearchParams(params as any).toString()}` : '/experiments';
+  const key = params ? `/experiments?${new URLSearchParams(params).toString()}` : '/experiments';
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/experiments", {
       params: { query: params || {} }
@@ -43,7 +43,7 @@ export function useExperiments(params?: { status?: string }) {
 }
 
 export function useSessions(params?: { limit?: number }) {
-  const key = params ? `/sessions?${new URLSearchParams(params as any).toString()}` : '/sessions';
+  const key = params?.limit === undefined ? '/sessions' : `/sessions?limit=${params.limit}`;
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/sessions", {
       params: { query: params || {} }
@@ -54,7 +54,7 @@ export function useSessions(params?: { limit?: number }) {
 }
 
 export function useMetrics(params?: { metric_name?: string; start_date?: string; end_date?: string }) {
-  const key = params ? `/metrics?${new URLSearchParams(params as any).toString()}` : '/metrics';
+  const key = params ? `/metrics?${new URLSearchParams(params).toString()}` : '/metrics';
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/metrics", {
       params: { query: params || {} }
@@ -65,7 +65,7 @@ export function useMetrics(params?: { metric_name?: string; start_date?: string;
 }
 
 export function useEntities(params?: { type?: string; status?: string }) {
-  const key = params ? `/entities?${new URLSearchParams(params as any).toString()}` : '/entities';
+  const key = params ? `/entities?${new URLSearchParams(params).toString()}` : '/entities';
   return useSWR(key, async () => {
     const { data, error } = await client.GET("/entities", {
       params: { query: params || {} }
